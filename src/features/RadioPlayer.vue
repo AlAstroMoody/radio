@@ -4,6 +4,7 @@ import { useAudioSettings } from 'composables/useAudioSettings'
 import { useHotkeys } from 'composables/useHotkeys'
 import { useMediaSession } from 'composables/useMediaSession'
 import { useRadio } from 'composables/useRadio'
+import { useRadioArtwork } from 'composables/useRadioArtwork'
 import { useRadioPlayer } from 'composables/useRadioPlayer'
 import { useToast } from 'composables/useToast'
 import { BaseButton, iSpin, MarqueeText, RangeInput } from 'shared/ui'
@@ -11,6 +12,7 @@ import { usePlaybackStore } from 'stores'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 const { activeRadio, nextRadio, prevRadio } = useRadio()
+const { artworkUrl: radioArtworkUrl } = useRadioArtwork(() => activeRadio.value?.name)
 const { volume } = useAudioSettings()
 const { showToast } = useToast()
 const playbackStore = usePlaybackStore()
@@ -96,6 +98,9 @@ function updateRadioMediaSessionMetadata(): void {
     return
 
   setMetadata({
+    artwork: radioArtworkUrl.value
+      ? [{ sizes: '600x600', src: radioArtworkUrl.value }]
+      : undefined,
     title: activeRadio.value.name,
   })
 }
@@ -130,6 +135,10 @@ onMounted(() => {
 })
 
 watch(activeRadio, () => {
+  updateRadioMediaSessionMetadata()
+})
+
+watch(radioArtworkUrl, () => {
   updateRadioMediaSessionMetadata()
 })
 

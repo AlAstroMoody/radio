@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { useAudioSettings } from 'composables/useAudioSettings'
-import { useRadio } from 'composables/useRadio'
 import { storeToRefs } from 'pinia'
 import { BaseSelect, CheckboxInput, RangeInput } from 'shared'
 import { usePlaybackStore } from 'stores'
 import { computed } from 'vue'
 
-const { isRadioMode } = useRadio()
 const playbackStore = usePlaybackStore()
 const { isMusicMode } = storeToRefs(playbackStore)
 const {
@@ -40,16 +38,16 @@ const playbackRateOptions = [
   { label: '2x', value: 2 },
 ]
 
-const visualizationOptions = computed(() => [
+const visualizationOptions = [
   { label: 'Bars', value: 'bars' },
-  { disabled: isRadioMode.value, label: 'Cover art', value: 'cover' },
+  { label: 'Cover art', value: 'cover' },
   { label: 'Radial', value: 'radial' },
   { label: 'Waveform', value: 'waveform' },
   { label: 'Particle', value: 'particle' },
   { label: 'Spectrum', value: 'spectrum' },
   { label: 'HexagonGrid', value: 'hexagongrid' },
   { label: 'Nothing', value: '' },
-])
+]
 
 const showVisTuning = computed(() => !!visualization.value && visualization.value !== 'cover')
 const playbackRateEnabled = computed(() => isMusicMode.value)

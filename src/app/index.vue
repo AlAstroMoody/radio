@@ -5,17 +5,18 @@ import { useAudioSettings } from 'composables/useAudioSettings'
 import { useModal } from 'composables/useModal'
 import { useMusicCover } from 'composables/useMusicCover'
 import { useRadio } from 'composables/useRadio'
+import { useRadioArtwork } from 'composables/useRadioArtwork'
 import { AudioSettings, ControlPanel, iLovePwa, MusicPlayer, RadioList, RadioPlayer, YtPlayer, YtTrackList } from 'features'
 import { storeToRefs } from 'pinia'
 import { formatYtTitle, getYtThumbnailUrl } from 'shared/types/yt'
-import { AppToast, AudioVisualizer, BaseModal, FireBackground, HotkeysHint, iNote } from 'shared/ui'
+import { AppToast, AudioVisualizer, BaseModal, FireBackground, HotkeysHint, iNote, iStation } from 'shared/ui'
 import { runStorageMigration } from 'shared/utils/storage-migration'
 import { useLibraryStore, usePlaybackStore, useStationsStore, useYtStore } from 'stores'
 import { computed, onMounted, ref, watch } from 'vue'
 
 import AudioRoot from './providers/AudioRoot.vue'
 
-const { isRadioMode } = useRadio()
+const { activeRadio, isRadioMode } = useRadio()
 const stationsStore = useStationsStore()
 const libraryStore = useLibraryStore()
 const playbackStore = usePlaybackStore()
@@ -69,11 +70,17 @@ const isCoverMode = computed(() => visualization.value === 'cover')
 const musicCoverEnabled = computed(() => isMusicMode.value && isCoverMode.value)
 const { coverTitle: musicCoverTitle, coverUrl: musicCoverUrl } = useMusicCover(activeFile, musicCoverEnabled)
 
+// У станций нет своих картинок, поэтому берём арт по названию из iTunes
+const radioCoverEnabled = computed(() => isRadioMode.value && isCoverMode.value)
+const { artworkTitle: radioCoverTitle, artworkUrl: radioCoverUrl } = useRadioArtwork(() => activeRadio.value?.name, radioCoverEnabled)
+
 const stageCoverUrl = computed(() => {
   if (isYtMode.value)
     return ytCoverUrl.value
   if (isMusicMode.value)
     return musicCoverUrl.value
+  if (isRadioMode.value)
+    return radioCoverUrl.value
   return undefined
 })
 
@@ -82,10 +89,14 @@ const stageCoverTitle = computed(() => {
     return ytCoverTitle.value
   if (isMusicMode.value)
     return musicCoverTitle.value
+  if (isRadioMode.value)
+    return radioCoverTitle.value
   return 'Cover art'
 })
 
-const showStageCover = computed(() => isCoverMode.value && !!stageCoverUrl.value && (isYtMode.value || isMusicMode.value))
+const showStageCover = computed(() => isCoverMode.value && !!stageCoverUrl.value && (isYtMode.value || isMusicMode.value || isRadioMode.value))
+// Заглушка для станций без обложки (обычно миксы): своих картинок у них нет и iTunes их не находит
+const showRadioCoverPlaceholder = computed(() => isCoverMode.value && isRadioMode.value && !stageCoverUrl.value)
 const showVisualizer = computed(() => !!visualization.value && visualization.value !== 'cover')
 
 const stageCoverError = ref(false)
@@ -192,6 +203,15 @@ watch(isYtMode, (value) => {
                 role="img"
               >
                 <iNote class="size-16 opacity-80" />
+              </div>
+              <div
+                v-else-if="showRadioCoverPlaceholder"
+                class="flex size-48 flex-col items-center justify-center gap-2 rounded-xl bg-glass/40 px-3 shadow-lg ring-1 ring-glass-purple-border dark:bg-glass-purple/30 md:size-40"
+                :aria-label="stageCoverTitle"
+                role="img"
+              >
+                <iStation class="size-16 opacity-70" />
+                <span class="w-full truncate text-center text-xs font-semibold opacity-80">{{ stageCoverTitle }}</span>
               </div>
               <AudioVisualizer
                 v-else-if="showVisualizer"
