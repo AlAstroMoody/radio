@@ -2,13 +2,13 @@ const API_ORIGIN_KEY = 0x2A
 const API_ORIGIN_PAYLOAD = 'Ql5eWlkQBQUbGRgEGB4ZBBsbHQQYHg=='
 
 function decodeApiOrigin(payload: string): string {
-    const raw = atob(payload)
-    let origin = ''
+  const raw = atob(payload)
+  let origin = ''
 
-    for (let index = 0; index < raw.length; index++)
-        origin += String.fromCharCode(raw.charCodeAt(index) ^ API_ORIGIN_KEY)
+  for (let index = 0; index < raw.length; index++)
+    origin += String.fromCharCode(raw.charCodeAt(index) ^ API_ORIGIN_KEY)
 
-    return origin
+  return origin
 }
 
 const API_ORIGIN = decodeApiOrigin(API_ORIGIN_PAYLOAD)
