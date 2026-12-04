@@ -17,7 +17,7 @@ const props = withDefaults(defineProps<{
   analyser: null,
   audioReactive: true,
   flameHeight: 0.9,
-  fps: 30,
+  fps: 60,
   intensity: 1,
   opacity: 1,
   orientation: 'bottom',
