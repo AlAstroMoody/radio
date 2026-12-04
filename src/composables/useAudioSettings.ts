@@ -4,6 +4,32 @@
 import type { Ref } from 'vue'
 
 import { useStorage } from '@vueuse/core'
+import { computed } from 'vue'
+
+export type BackgroundEffect = 'fire' | 'none' | 'snow'
+
+// Актуальный фон по умолчанию. При выпуске нового тематического фона
+// добавь его в BackgroundEffect и список опций, затем поменяй значение здесь:
+// пользователи без своего выбора увидят новый фон, а сохранённый выбор
+// останется нетронутым.
+const DEFAULT_BACKGROUND_EFFECT: BackgroundEffect = 'snow'
+
+interface BackgroundEffectPreference {
+  userSelected: boolean
+  value: BackgroundEffect
+}
+
+type StoredBackgroundEffect = BackgroundEffect | BackgroundEffectPreference
+
+function readBackgroundEffectPreference(
+  stored: StoredBackgroundEffect,
+): BackgroundEffectPreference {
+  // Старый формат — просто строка. Считаем её выбором пользователя,
+  // чтобы обновление дефолта не перезаписало настройку.
+  return typeof stored === 'string'
+    ? { userSelected: true, value: stored }
+    : stored
+}
 
 export interface EqualizerPreset {
   name: string
@@ -19,11 +45,11 @@ export interface FilterSettings {
 export interface useAudioSettingsReturn {
   applyPreset: (presetName: string) => void
   autoplay: Ref<boolean>
+  backgroundEffect: Ref<BackgroundEffect>
   electricEffects: Ref<boolean>
   equalizerPresets: { name: string, settings: { bass: { frequency: number, gain: number }, mid: { frequency: number, gain: number }, treble: { frequency: number, gain: number } } }[]
   filterSettings: Ref<{ bass: { frequency: number, gain: number }, mid: { frequency: number, gain: number }, treble: { frequency: number, gain: number } }>
   fireAudioReactive: Ref<boolean>
-  fireEnabled: Ref<boolean>
   loop: Ref<boolean>
   playbackRate: Ref<number>
   selectedPreset: Ref<string>
@@ -43,7 +69,33 @@ export function useAudioSettings(): useAudioSettingsReturn {
   const visualizationFPS = useStorage('visualization-fps', 60)
   const electricEffects = useStorage('electric-effects', true)
   const fireAudioReactive = useStorage('fire-audio-reactive', true)
-  const fireEnabled = useStorage('fire-enabled', true)
+
+  const storedBackgroundEffect = useStorage<StoredBackgroundEffect>(
+    'background-effect',
+    { userSelected: false, value: DEFAULT_BACKGROUND_EFFECT },
+  )
+  const initialBackgroundEffect = readBackgroundEffectPreference(storedBackgroundEffect.value)
+
+  if (!initialBackgroundEffect.userSelected && initialBackgroundEffect.value !== DEFAULT_BACKGROUND_EFFECT) {
+    storedBackgroundEffect.value = {
+      userSelected: false,
+      value: DEFAULT_BACKGROUND_EFFECT,
+    }
+  }
+  else if (typeof storedBackgroundEffect.value === 'string') {
+    storedBackgroundEffect.value = initialBackgroundEffect
+  }
+
+  const backgroundEffect = computed<BackgroundEffect>({
+    get: () => readBackgroundEffectPreference(storedBackgroundEffect.value).value,
+    set: (value) => {
+      storedBackgroundEffect.value = {
+        userSelected: true,
+        value,
+      }
+    },
+  })
+
   const selectedPreset = useStorage('audio-equalizer-preset', 'default')
   const filterSettings = useStorage<FilterSettings>('audio-filter-settings', {
     bass: { frequency: 100, gain: 0 },
@@ -71,11 +123,11 @@ export function useAudioSettings(): useAudioSettingsReturn {
   return {
     applyPreset,
     autoplay,
+    backgroundEffect,
     electricEffects,
     equalizerPresets,
     filterSettings,
     fireAudioReactive,
-    fireEnabled,
     loop,
     playbackRate,
     selectedPreset,

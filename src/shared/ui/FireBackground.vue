@@ -6,9 +6,9 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import FireFlame from './FireFlame.vue'
 
 const audioController = useAudioController()
-const { fireAudioReactive, fireEnabled } = useAudioSettings()
+const { fireAudioReactive } = useAudioSettings()
 const analyser = computed(() =>
-  fireEnabled.value && fireAudioReactive.value
+  fireAudioReactive.value
     ? audioController?.analyser.value ?? null
     : null,
 )
@@ -16,13 +16,8 @@ const isPlaying = computed(() => audioController?.state.isPlaying ?? false)
 
 const isReady = ref(false)
 
-watch(fireEnabled, (enabled) => {
-  if (!enabled)
-    isReady.value = false
-})
-
-watch([fireEnabled, isReady], ([enabled, ready]) => {
-  document.documentElement.classList.toggle('fire-shader-ready', enabled && ready)
+watch(isReady, (ready) => {
+  document.documentElement.classList.toggle('fire-shader-ready', ready)
 }, { immediate: true })
 
 onBeforeUnmount(() => {
@@ -31,7 +26,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div v-if="fireEnabled" class="fire-flame-side" aria-hidden="true">
+  <div class="fire-flame-side" aria-hidden="true">
     <div class="fire-flame-side-rotator">
       <FireFlame
         :audio-reactive="false"
@@ -44,7 +39,7 @@ onBeforeUnmount(() => {
     </div>
   </div>
 
-  <div v-if="fireEnabled" class="fire-flame" aria-hidden="true">
+  <div class="fire-flame" aria-hidden="true">
     <FireFlame
       :active="isPlaying"
       :analyser="analyser"

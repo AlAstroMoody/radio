@@ -9,7 +9,7 @@ import { useRadioArtwork } from 'composables/useRadioArtwork'
 import { AudioSettings, ControlPanel, iLovePwa, MusicPlayer, RadioList, RadioPlayer, YtPlayer, YtTrackList } from 'features'
 import { storeToRefs } from 'pinia'
 import { formatYtTitle, getYtThumbnailUrl } from 'shared/types/yt'
-import { AppToast, AudioVisualizer, BaseModal, FireBackground, HotkeysHint, iNote, iStation } from 'shared/ui'
+import { AppToast, AudioVisualizer, BaseModal, FireBackground, HotkeysHint, iNote, iStation, SnowBackground } from 'shared/ui'
 import { runStorageMigration } from 'shared/utils/storage-migration'
 import { useLibraryStore, usePlaybackStore, useStationsStore, useYtStore } from 'stores'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -64,7 +64,7 @@ watch(() => playbackStore.mode, (mode) => {
 const { clearFilesFromIndexedDB, saveActiveFileIndex, saveFilesToIndexedDB, updateFiles } = libraryStore
 const { openModal } = useModal()
 const currentModal = ref<'audio-settings' | 'playlist' | null>(null)
-const { visualization } = useAudioSettings()
+const { backgroundEffect, visualization } = useAudioSettings()
 
 const isCoverMode = computed(() => visualization.value === 'cover')
 const musicCoverEnabled = computed(() => isMusicMode.value && isCoverMode.value)
@@ -150,7 +150,8 @@ watch(isYtMode, (value) => {
 
 <template>
   <AudioRoot>
-    <FireBackground />
+    <FireBackground v-if="backgroundEffect === 'fire'" />
+    <SnowBackground v-else-if="backgroundEffect === 'snow'" />
 
     <main
       class="relative flex min-h-mobile w-full flex-col gap-4 md:gap-2"
@@ -183,7 +184,13 @@ watch(isYtMode, (value) => {
           <div
             class="relative z-1 mt-4 flex h-10 w-full max-w-sm shrink-0 items-center justify-center px-3 text-center font-blackcraft text-4xl text-black dark:text-white lg:text-5xl"
           >
-            Amazing {{ modeLabel }}
+            <span>Amazing {{ modeLabel }}</span>
+            <img
+              src="/images/santa.png"
+              alt=""
+              aria-hidden="true"
+              class="relative z-10 -ml-6 size-12 shrink-0 -translate-y-1/6 lg:-ml-8 lg:size-16"
+            >
           </div>
 
           <div class="relative z-1 mt-auto mb-24 flex w-full flex-col items-center gap-3 md:mb-15">

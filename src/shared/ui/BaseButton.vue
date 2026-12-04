@@ -18,9 +18,9 @@ const classes: Record<string, string> = {
     :aria-label="label || undefined"
     :class="[
       classes[variant],
-      active && variant === 'list' && 'font-bold bg-purple-500/40 border-purple-400/80 shadow-purple-500/40 shadow-lg scale-[1.02] dark:bg-purple-500/50 dark:border-purple-400/80',
+      active && variant === 'list' && 'font-bold bg-purple-500/40 border-purple-400/80 shadow-purple-500/40 shadow-lg dark:bg-purple-500/50 dark:border-purple-400/80',
     ]"
-    class="min-w-0 relative active:translate-y-[2px] active:brightness-90 active:shadow-md group dark:border-glass-purple-border"
+    class="min-w-0 relative active:translate-y-0.5 active:brightness-90 active:shadow-md group dark:border-glass-purple-border"
   >
     <slot />
   </button>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { BackgroundEffect } from 'composables/useAudioSettings'
+
 import { useAudioSettings } from 'composables/useAudioSettings'
 import { storeToRefs } from 'pinia'
 import { BaseSelect, CheckboxInput, RangeInput } from 'shared'
@@ -10,11 +12,11 @@ const { isMusicMode } = storeToRefs(playbackStore)
 const {
   applyPreset,
   autoplay,
+  backgroundEffect,
   electricEffects,
   equalizerPresets,
   filterSettings,
   fireAudioReactive,
-  fireEnabled,
   playbackRate,
   selectedPreset,
   visualization,
@@ -28,6 +30,12 @@ function handlePresetChange(presetName: string) {
     applyPreset(presetName)
   }
 }
+
+const backgroundEffectOptions: { label: string, value: BackgroundEffect }[] = [
+  { label: 'Fire', value: 'fire' },
+  { label: 'Snow', value: 'snow' },
+  { label: 'Base', value: 'none' },
+]
 
 const playbackRateOptions = [
   { label: '0.5x', value: 0.5 },
@@ -52,6 +60,7 @@ const visualizationOptions = [
 const showVisTuning = computed(() => !!visualization.value && visualization.value !== 'cover')
 const playbackRateEnabled = computed(() => isMusicMode.value)
 const electricEffectsEnabled = computed(() => showVisTuning.value)
+const fireEffectEnabled = computed(() => backgroundEffect.value === 'fire')
 </script>
 
 <template>
@@ -96,6 +105,19 @@ const electricEffectsEnabled = computed(() => showVisTuning.value)
       />
     </div>
 
+    <BaseSelect
+      v-model="backgroundEffect"
+      :options="backgroundEffectOptions"
+      label="Background:"
+    />
+
+    <CheckboxInput
+      v-if="backgroundEffect === 'fire'"
+      v-model="fireAudioReactive"
+      label="Fire Audio Reactive"
+      :disabled="!fireEffectEnabled"
+    />
+
     <template v-if="showVisTuning">
       <RangeInput
         v-model="visualizationIntensity"
@@ -126,17 +148,6 @@ const electricEffectsEnabled = computed(() => showVisTuning.value)
       v-model="electricEffects"
       label="Electric Effects"
       :disabled="!electricEffectsEnabled"
-    />
-
-    <CheckboxInput
-      v-model="fireEnabled"
-      label="Fire"
-    />
-
-    <CheckboxInput
-      v-model="fireAudioReactive"
-      label="Fire Audio Reactive"
-      :disabled="!fireEnabled"
     />
 
     <a
